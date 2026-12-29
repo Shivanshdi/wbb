@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b3122f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>body{margin:0}</style>
+<title>WBB</title>
+<meta name="claude:search" content="Blood donor app demo for a city, opening in English with Indian language options. ब्लड ग्रुप और शहर से डोनर खोजें, खून की ज़रूरत प्रकाशित करें और डोनर के रूप में जुड़ें। सारा डेटा नमूना है।">
+<style>
+/* layout: one phone column, three tabs */
+:root{--bg:#f7f8fa;--card:#fff;--fg:#17202b;--mut:#5b6675;--line:#dde1e8;--red:#b3122f;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151b;--card:#1a2029;--fg:#eef1f6;--mut:#a3adbb;--line:#303947;--red:#e2485f;--on:#10141a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151b;--card:#1a2029;--fg:#eef1f6;--mut:#a3adbb;--line:#303947;--red:#e2485f;--on:#10141a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,"Noto Sans Devanagari",sans-serif}
+main{max-width:520px;margin:auto;padding-block:16px;padding-inline:16px;display:grid;gap:12px}
+h1{margin:0;color:var(--red);font-size:28px}
+p{margin:0}
+.mut{color:var(--mut);font-size:14px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:9px 10px;width:100%;min-width:0}
+button{cursor:pointer}
+button.on,button.main{background:var(--red);border-color:var(--red);color:var(--on);font-weight:600}
+section,form{display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:14px}
+label.chk{display:flex;gap:8px;align-items:flex-start}
+.chk input{width:auto;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:52px 1fr;gap:12px}
+.grp{font-weight:700;color:var(--red);font-size:20px}
+.card div{min-width:0;overflow-wrap:anywhere}
+.bar{display:flex;gap:8px;align-items:center}
+.bar h1{margin-right:auto}
+.bar button{width:auto}
+#dots{font-size:22px;line-height:1;padding:8px 16px}
+h2{margin:0;font-size:19px}
+#shade{position:fixed;inset:0;background:#0007;z-index:20}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(280px,80vw);background:var(--card);border-left:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:12px;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .2s,visibility .2s;z-index:21}
+#drawer.open{transform:none;visibility:visible}
+#drawer nav{grid-template-columns:1fr}
+#shut{width:auto;align-self:flex-end}
+@media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--red);color:var(--on)}
+header .bar{max-width:520px;margin:auto;padding:10px 16px}
+header h1{color:var(--on);font-size:24px}
+header select{width:auto;max-width:150px;background:var(--red);color:var(--on);border-color:currentColor}
+header button{background:transparent;color:var(--on);border-color:currentColor}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--red);z-index:10}
+.box{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center}
+.box label{text-align:left}
+.or{display:flex;align-items:center;gap:10px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="bar"><h1>WBB</h1><select id="lang" aria-label="भाषा / Language"><option value="en" selected>English</option><option value="hi">हिंदी</option><option value="as">অসমীয়া</option><option value="bn">বাংলা</option><option value="brx">बड़ो</option><option value="doi">डोगरी</option><option value="gu">ગુજરાતી</option><option value="kn">ಕನ್ನಡ</option><option value="ks">کٲشُر</option><option value="kok">कोंकणी</option><option value="mai">मैथिली</option><option value="ml">മലയാളം</option><option value="mni">মৈতৈলোন্</option><option value="mr">मराठी</option><option value="ne">नेपाली</option><option value="or">ଓଡ଼ିଆ</option><option value="pa">ਪੰਜਾਬੀ</option><option value="sa">संस्कृतम्</option><option value="sat">ᱥᱟᱱᱛᱟᱲᱤ</option><option value="sd">سنڌي</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="ur">اردو</option></select><button id="dots" type="button" aria-label="मेनू" aria-expanded="false" hidden>☰</button></div></header>
+<main>
+<p class="mut"><span data-k="डेमो: सभी नाम और जानकारी नमूना है। आपकी भरी जानकारी किसी को नहीं भेजी जाती। खाता सिर्फ़ इसी ब्राउज़र में सेव होता है।">डेमो: सभी नाम और जानकारी नमूना है। आपकी भरी जानकारी किसी को नहीं भेजी जाती। खाता सिर्फ़ इसी ब्राउज़र में सेव होता है।</span></p>
+<section id="auth">
+<div id="ways" class="box">
+<h2><span data-k="लॉगिन करें या नया खाता बनाएँ">लॉगिन करें या नया खाता बनाएँ</span></h2>
+<button type="button" id="wg"><span data-k="Google से जारी रखें">Google से जारी रखें</span></button>
+<p class="mut or"><span data-k="या">या</span></p>
+<form id="sf">
+<label><span data-k="ईमेल या मोबाइल नंबर">ईमेल या मोबाइल नंबर</span><input id="vm" autocapitalize="none" required></label>
+<button class="main"><span data-k="जारी रखें">जारी रखें</span></button>
+</form>
+</div>
+<form id="of" hidden>
+<label><span data-k="कोड डालें">कोड डालें</span><input id="ao" inputmode="numeric" maxlength="6" required></label>
+<button class="main"><span data-k="कोड जाँचें">कोड जाँचें</span></button>
+</form>
+<form id="af" hidden>
+<fieldset id="extra" style="border:0;padding:0;margin:0;display:grid;display:grid;gap:10px;min-width:0">
+<label><span data-k="नाम">नाम</span><input id="an" required></label>
+<label><span data-k="ब्लड ग्रुप">ब्लड ग्रुप</span><select id="ag" class="bg" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="प्रदेश">प्रदेश</span><select id="as" class="state" data-city="ac" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="शहर">शहर</span><select id="ac" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="पता">पता</span><input id="ad" required></label>
+</fieldset>
+<label><span data-k="मोबाइल नंबर">मोबाइल नंबर</span><input id="am" type="tel" inputmode="numeric" maxlength="10" required></label>
+<button class="main"><span data-k="प्रोफ़ाइल सेव करें">प्रोफ़ाइल सेव करें</span></button>
+</form>
+<p id="amsg" role="status"></p>
+<button type="button" id="back" hidden><span data-k="वापस">वापस</span></button>
+<p class="mut"><span data-k="यह डेमो है। कोई SMS या ईमेल नहीं भेजा जाता, कोड इसी स्क्रीन पर दिखता है, और Google से कोई जुड़ाव नहीं होता। असली जानकारी न भरें।">यह डेमो है। कोई SMS या ईमेल नहीं भेजा जाता, कोड इसी स्क्रीन पर दिखता है, और Google से कोई जुड़ाव नहीं होता। असली जानकारी न भरें।</span></p>
+</section>
+<div id="app" hidden style="display:grid;gap:12px">
+<h2 id="title" data-k="लाइव रिक्वेस्ट">लाइव रिक्वेस्ट</h2>
+
+<section id="city" hidden>
+<p id="where" class="mut"></p>
+<label><span data-k="ब्लड ग्रुप">ब्लड ग्रुप</span><select id="cg" class="bg"><option value="" data-k="सभी">सभी</option></select></label>
+<div id="clist" style="display:grid;gap:8px"></div>
+</section>
+<section id="privacy" hidden>
+<p><span data-k="यह डेमो के लिए मसौदा है। लाइव करने से पहले इसकी कानूनी जाँच कराएँ।">यह डेमो के लिए मसौदा है। लाइव करने से पहले इसकी कानूनी जाँच कराएँ।</span></p>
+<p><span data-k="हम क्या लेते हैं: नाम, ब्लड ग्रुप, पता, मोबाइल नंबर, ईमेल (अगर आप उससे लॉगिन करें) और आपकी डाली हुई ज़रूरत।">हम क्या लेते हैं: नाम, ब्लड ग्रुप, पता, मोबाइल नंबर, ईमेल (अगर आप उससे लॉगिन करें) और आपकी डाली हुई ज़रूरत।</span></p>
+<p><span data-k="उद्देश्य: रक्त डोनर और ज़रूरतमंद को जोड़ना।">उद्देश्य: रक्त डोनर और ज़रूरतमंद को जोड़ना।</span></p>
+<p><span data-k="कौन क्या देखता है: डोनर सूची में नाम, ब्लड ग्रुप और शहर दिखते हैं। ज़रूरत में अस्पताल और संपर्क नंबर दिखता है।">कौन क्या देखता है: डोनर सूची में नाम, ब्लड ग्रुप और शहर दिखते हैं। ज़रूरत में अस्पताल और संपर्क नंबर दिखता है।</span></p>
+<p><span data-k="जानकारी कहाँ रहती है: इस डेमो में जानकारी किसी सर्वर पर नहीं भेजी जाती। लॉगिन और प्रोफ़ाइल की जानकारी इसी ब्राउज़र में सेव रहती है।">जानकारी कहाँ रहती है: इस डेमो में जानकारी किसी सर्वर पर नहीं भेजी जाती। लॉगिन और प्रोफ़ाइल की जानकारी इसी ब्राउज़र में सेव रहती है।</span></p>
+<p><span data-k="हटाना: डोनर जानकारी ‘डोनर बनें’ पेज से हटा सकते हैं। सेव की गई प्रोफ़ाइल ब्राउज़र का साइट डेटा साफ़ करने से हटती है।">हटाना: डोनर जानकारी ‘डोनर बनें’ पेज से हटा सकते हैं। सेव की गई प्रोफ़ाइल ब्राउज़र का साइट डेटा साफ़ करने से हटती है।</span></p>
+<p><span data-k="संपर्क: [आपका ईमेल]">संपर्क: [आपका ईमेल]</span></p>
+</section>
+<section id="find" hidden>
+<label><span data-k="मरीज़ का ब्लड ग्रुप">मरीज़ का ब्लड ग्रुप</span><select id="fg" class="bg"><option value="" data-k="सभी">सभी</option></select></label>
+<label><span data-k="प्रदेश">प्रदेश</span><select id="fs" class="state" data-city="fa"><option value="" data-k="सभी प्रदेश">सभी प्रदेश</option></select></label>
+<label><span data-k="शहर">शहर</span><select id="fa"><option value="" data-k="सभी शहर">सभी शहर</option></select></label>
+<p class="mut"><span data-k="चुने गए ग्रुप को लाल रक्त कोशिकाएँ दे सकने वाले डोनर दिखते हैं। खून चढ़ाने से पहले अस्पताल की जाँच ज़रूरी है।">चुने गए ग्रुप को लाल रक्त कोशिकाएँ दे सकने वाले डोनर दिखते हैं। खून चढ़ाने से पहले अस्पताल की जाँच ज़रूरी है।</span></p>
+<div id="donors" style="display:grid;gap:8px"></div>
+</section>
+
+<section id="need" hidden>
+<form id="rf">
+<label><span data-k="ब्लड ग्रुप">ब्लड ग्रुप</span><select id="rg" class="bg" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="प्रदेश">प्रदेश</span><select id="rs" class="state" data-city="rc" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="शहर">शहर</span><select id="rc" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="अस्पताल">अस्पताल</span><input id="rh" required></label>
+<label><span data-k="कितनी यूनिट">कितनी यूनिट</span><input id="ru" type="number" min="1" max="20" value="1" required></label>
+<label><span data-k="कब तक चाहिए">कब तक चाहिए</span><input id="rd" type="date" required></label>
+<label><span data-k="संपर्क नंबर">संपर्क नंबर</span><input id="rp" type="tel" required></label>
+<button class="main"><span data-k="ज़रूरत प्रकाशित करें">ज़रूरत प्रकाशित करें</span></button>
+</form>
+<form id="vf" hidden class="box">
+<p id="vmsg" role="status"></p>
+<label><span data-k="OTP डालें">OTP डालें</span><input id="vo" inputmode="numeric" maxlength="6" required></label>
+<button class="main"><span data-k="OTP जाँचें">OTP जाँचें</span></button>
+</form>
+
+</section>
+
+<section id="live">
+<p id="lwhere" class="mut"></p>
+<div id="reqs" style="display:grid;gap:8px"></div>
+</section>
+<section id="join" hidden>
+<div id="mine" hidden style="display:grid;gap:8px"><div id="mycard"></div><button type="button" id="edit"><span data-k="एडिट करें">एडिट करें</span></button></div>
+<form id="jf">
+<label><span data-k="नाम">नाम</span><input id="jn" required></label>
+<label><span data-k="ब्लड ग्रुप">ब्लड ग्रुप</span><select id="jg" class="bg" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="प्रदेश">प्रदेश</span><select id="js2" class="state" data-city="ja" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="शहर">शहर</span><select id="ja" required><option value="" data-k="चुनें">चुनें</option></select></label>
+<label><span data-k="मोबाइल नंबर">मोबाइल नंबर</span><input id="jp" type="tel" required></label>
+<button class="main"><span data-k="डोनर के रूप में जुड़ें">डोनर के रूप में जुड़ें</span></button>
+</form>
+<p id="msg" role="status"></p>
+<button id="del" hidden><span data-k="मेरी जानकारी हटाएँ">मेरी जानकारी हटाएँ</span></button>
+</section>
+</div>
+</main>
+<div id="shade" hidden></div>
+<aside id="drawer" inert><button type="button" id="shut" aria-label="बंद करें">✕</button>
+<nav><button data-t="live" class="on"><span data-k="लाइव रिक्वेस्ट">लाइव रिक्वेस्ट</span></button><button data-t="need"><span data-k="ज़रूरत डालें">ज़रूरत डालें</span></button><button data-t="join"><span data-k="डोनर बनें">डोनर बनें</span></button><button data-t="find"><span data-k="डोनर खोजें">डोनर खोजें</span></button><button data-t="city"><span data-k="शहर की डोनर लिस्ट">शहर की डोनर लिस्ट</span></button><button data-t="privacy"><span data-k="प्राइवेसी पॉलिसी">प्राइवेसी पॉलिसी</span></button></nav>
+<button type="button" id="out"><span data-k="लॉगआउट">लॉगआउट</span></button>
+<div style="display:grid;justify-items:center;gap:10px;padding-top:8px"><svg viewBox="0 0 90 60" width="90" height="60" role="img" aria-label="भारत का तिरंगा"><rect width="90" height="20" fill="#FF9933"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#138808"/><g stroke="#000080" stroke-width=".7" fill="none"><circle cx="45" cy="30" r="8.8"/><line x1="45" y1="30" x2="53.60" y2="30.00"/><line x1="45" y1="30" x2="53.31" y2="32.23"/><line x1="45" y1="30" x2="52.45" y2="34.30"/><line x1="45" y1="30" x2="51.08" y2="36.08"/><line x1="45" y1="30" x2="49.30" y2="37.45"/><line x1="45" y1="30" x2="47.23" y2="38.31"/><line x1="45" y1="30" x2="45.00" y2="38.60"/><line x1="45" y1="30" x2="42.77" y2="38.31"/><line x1="45" y1="30" x2="40.70" y2="37.45"/><line x1="45" y1="30" x2="38.92" y2="36.08"/><line x1="45" y1="30" x2="37.55" y2="34.30"/><line x1="45" y1="30" x2="36.69" y2="32.23"/><line x1="45" y1="30" x2="36.40" y2="30.00"/><line x1="45" y1="30" x2="36.69" y2="27.77"/><line x1="45" y1="30" x2="37.55" y2="25.70"/><line x1="45" y1="30" x2="38.92" y2="23.92"/><line x1="45" y1="30" x2="40.70" y2="22.55"/><line x1="45" y1="30" x2="42.77" y2="21.69"/><line x1="45" y1="30" x2="45.00" y2="21.40"/><line x1="45" y1="30" x2="47.23" y2="21.69"/><line x1="45" y1="30" x2="49.30" y2="22.55"/><line x1="45" y1="30" x2="51.08" y2="23.92"/><line x1="45" y1="30" x2="52.45" y2="25.70"/><line x1="45" y1="30" x2="53.31" y2="27.77"/></g></svg><svg viewBox="0 0 40 52" width="42" height="56" aria-hidden="true"><path d="M20 2C20 2 3 24 3 34a17 17 0 0 0 34 0C37 24 20 2 20 2Z" fill="var(--red)"/><path d="M20 43l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6Z" fill="var(--on)"/></svg><strong data-k="रक्तदान महादान">रक्तदान महादान</strong></div></aside>
+
+<script>
+const G=["O-","O+","A-","A+","B-","B+","AB-","AB+"],S=Object.fromEntries(`अंडमान और निकोबार द्वीपसमूह:श्री विजयपुरम,दिगलीपुर,रंगत
+अरुणाचल प्रदेश:ईटानगर,नाहरलागुन,पासीघाट,तवांग
+असम:गुवाहाटी,डिब्रूगढ़,सिलचर,जोरहाट,तेजपुर
+आंध्र प्रदेश:विशाखापत्तनम,विजयवाड़ा,गुंटूर,तिरुपति,कुरनूल,नेल्लोर
+उत्तर प्रदेश:लखनऊ,कानपुर,वाराणसी,आगरा,प्रयागराज,मेरठ,गाज़ियाबाद,नोएडा,गोरखपुर,बरेली,अलीगढ़,झाँसी,मथुरा,अयोध्या,मुरादाबाद,सहारनपुर
+उत्तराखंड:देहरादून,हरिद्वार,हल्द्वानी,रुड़की,ऋषिकेश
+ओडिशा:भुवनेश्वर,कटक,राउरकेला,संबलपुर,बरहामपुर
+कर्नाटक:बेंगलुरु,मैसूरु,मंगलुरु,हुब्बल्ली,बेलगावी
+केरल:तिरुवनंतपुरम,कोच्चि,कोझिकोड,त्रिशूर,कोल्लम
+गुजरात:अहमदाबाद,सूरत,वडोदरा,राजकोट,गांधीनगर,भावनगर
+गोवा:पणजी,मडगाँव,वास्को द गामा,मापुसा
+चंडीगढ़:चंडीगढ़
+छत्तीसगढ़:रायपुर,भिलाई,बिलासपुर,कोरबा,जगदलपुर
+जम्मू और कश्मीर:श्रीनगर,जम्मू,अनंतनाग,बारामूला
+झारखंड:रांची,जमशेदपुर,धनबाद,बोकारो,देवघर
+तमिलनाडु:चेन्नई,कोयंबटूर,मदुरै,तिरुचिरापल्ली,सेलम
+तेलंगाना:हैदराबाद,वारंगल,निज़ामाबाद,करीमनगर
+त्रिपुरा:अगरतला,उदयपुर,धर्मनगर
+दादरा और नगर हवेली और दमन और दीव:दमन,दीव,सिलवासा
+दिल्ली:नई दिल्ली,दिल्ली
+नागालैंड:कोहिमा,दीमापुर,मोकोकचुंग
+पंजाब:लुधियाना,अमृतसर,जालंधर,पटियाला,बठिंडा,मोहाली
+पश्चिम बंगाल:कोलकाता,हावड़ा,दुर्गापुर,आसनसोल,सिलीगुड़ी
+पुडुचेरी:पुडुचेरी,कराईकल,माहे,यानम
+बिहार:पटना,गया,भागलपुर,मुज़फ़्फ़रपुर,दरभंगा,पूर्णिया,आरा
+मणिपुर:इम्फाल,थौबल,चुराचांदपुर
+मध्य प्रदेश:भोपाल,विदिशा,इंदौर,ग्वालियर,जबलपुर,उज्जैन,सागर,रीवा,सतना,रतलाम
+महाराष्ट्र:मुंबई,पुणे,नागपुर,नासिक,ठाणे,छत्रपति संभाजीनगर,सोलापुर,कोल्हापुर
+मिज़ोरम:आइज़ोल,लुंगलेई,चम्फाई
+मेघालय:शिलांग,तुरा,जोवाई
+राजस्थान:जयपुर,जोधपुर,उदयपुर,कोटा,अजमेर,बीकानेर,अलवर,भरतपुर,सीकर
+लक्षद्वीप:कवरत्ती,अगत्ती,मिनिकॉय
+लद्दाख:लेह,कारगिल
+सिक्किम:गंगटोक,नामची,गेज़िंग
+हरियाणा:गुरुग्राम,फ़रीदाबाद,पानीपत,अंबाला,हिसार,रोहतक,करनाल,सोनीपत
+हिमाचल प्रदेश:शिमला,धर्मशाला,मंडी,सोलन,कुल्लू`.split("\n").map(l=>{const[k,v]=l.split(":");return[k,v.split(",")]}));
+const E=`Andaman and Nicobar Islands:Sri Vijaya Puram,Diglipur,Rangat
+Arunachal Pradesh:Itanagar,Naharlagun,Pasighat,Tawang
+Assam:Guwahati,Dibrugarh,Silchar,Jorhat,Tezpur
+Andhra Pradesh:Visakhapatnam,Vijayawada,Guntur,Tirupati,Kurnool,Nellore
+Uttar Pradesh:Lucknow,Kanpur,Varanasi,Agra,Prayagraj,Meerut,Ghaziabad,Noida,Gorakhpur,Bareilly,Aligarh,Jhansi,Mathura,Ayodhya,Moradabad,Saharanpur
+Uttarakhand:Dehradun,Haridwar,Haldwani,Roorkee,Rishikesh
+Odisha:Bhubaneswar,Cuttack,Rourkela,Sambalpur,Berhampur
+Karnataka:Bengaluru,Mysuru,Mangaluru,Hubballi,Belagavi
+Kerala:Thiruvananthapuram,Kochi,Kozhikode,Thrissur,Kollam
+Gujarat:Ahmedabad,Surat,Vadodara,Rajkot,Gandhinagar,Bhavnagar
+Goa:Panaji,Margao,Vasco da Gama,Mapusa
+Chandigarh:Chandigarh
+Chhattisgarh:Raipur,Bhilai,Bilaspur,Korba,Jagdalpur
+Jammu and Kashmir:Srinagar,Jammu,Anantnag,Baramulla
+Jharkhand:Ranchi,Jamshedpur,Dhanbad,Bokaro,Deoghar
+Tamil Nadu:Chennai,Coimbatore,Madurai,Tiruchirappalli,Salem
+Telangana:Hyderabad,Warangal,Nizamabad,Karimnagar
+Tripura:Agartala,Udaipur,Dharmanagar
+Dadra and Nagar Haveli and Daman and Diu:Daman,Diu,Silvassa
+Delhi:New Delhi,Delhi
+Nagaland:Kohima,Dimapur,Mokokchung
+Punjab:Ludhiana,Amritsar,Jalandhar,Patiala,Bathinda,Mohali
+West Bengal:Kolkata,Howrah,Durgapur,Asansol,Siliguri
+Puducherry:Puducherry,Karaikal,Mahe,Yanam
+Bihar:Patna,Gaya,Bhagalpur,Muzaffarpur,Darbhanga,Purnia,Arrah
+Manipur:Imphal,Thoubal,Churachandpur
+Madhya Pradesh:Bhopal,Vidisha,Indore,Gwalior,Jabalpur,Ujjain,Sagar,Rewa,Satna,Ratlam
+Maharashtra:Mumbai,Pune,Nagpur,Nashik,Thane,Chhatrapati Sambhajinagar,Solapur,Kolhapur
+Mizoram:Aizawl,Lunglei,Champhai
+Meghalaya:Shillong,Tura,Jowai
+Rajasthan:Jaipur,Jodhpur,Udaipur,Kota,Ajmer,Bikaner,Alwar,Bharatpur,Sikar
+Lakshadweep:Kavaratti,Agatti,Minicoy
+Ladakh:Leh,Kargil
+Sikkim:Gangtok,Namchi,Gyalshing
+Haryana:Gurugram,Faridabad,Panipat,Ambala,Hisar,Rohtak,Karnal,Sonipat
+Himachal Pradesh:Shimla,Dharamshala,Mandi,Solan,Kullu`.split("\n");
+const N={};
+Object.keys(S).forEach((k,i)=>{const[n,v]=E[i].split(":");N[k]=n;v.split(",").forEach((c,j)=>N[S[k][j]]=c)});
+const nm=x=>en&&N[x]||x;
+const $=id=>document.getElementById(id);
+const T={"रक्त साथी": "Rakt Saathi", "डेमो: सभी नाम और जानकारी नमूना है। आपकी भरी जानकारी किसी को नहीं भेजी जाती। खाता सिर्फ़ इसी ब्राउज़र में सेव होता है।": "Demo: all names and details are samples. What you enter is not sent to anyone. Your account is saved only in this browser.", "डोनर खोजें": "Find donors", "ज़रूरत": "Request", "ज़रूरत डालें": "Post a request", "डोनर बनें": "Become a donor", "मरीज़ का ब्लड ग्रुप": "Patient's blood group", "ब्लड ग्रुप": "Blood group", "प्रदेश": "State", "शहर": "City", "सभी": "All", "सभी प्रदेश": "All states", "सभी शहर": "All cities", "चुनें": "Select", "चुने गए ग्रुप को लाल रक्त कोशिकाएँ दे सकने वाले डोनर दिखते हैं। खून चढ़ाने से पहले अस्पताल की जाँच ज़रूरी है।": "Shows donors who can give red cells to the selected group. Hospital testing is required before any transfusion.", "अस्पताल": "Hospital", "कितनी यूनिट": "Units needed", "कब तक चाहिए": "Needed by", "संपर्क नंबर": "Contact number", "ज़रूरत प्रकाशित करें": "Publish request", "नाम": "Name", "मोबाइल नंबर": "Mobile number", "मेरा नंबर खोजने वालों को दिखाया जाए": "Show my number to people searching", "डोनर के रूप में जुड़ें": "Join as a donor", "मेरी जानकारी हटाएँ": "Delete my details", "नमूना डोनर": "Sample donor", "नमूना अस्पताल": "Sample hospital", "नमूना नंबर": "Sample number", "आज": "Today", "फ़ोन": "Phone", "नंबर निजी है": "Number is private", "यूनिट": "units", "कब तक": "needed by", "संपर्क": "Contact", "कोई डोनर नहीं मिला। प्रदेश या शहर बदलकर देखें।": "No donors found. Try another state or city.", "आप डेमो सूची में जुड़ गए हैं। “डोनर खोजें” में देखें।": "You are on the demo list. See it under “Find donors”.", "आपकी जानकारी हटा दी गई है।": "Your details have been deleted."};
+Object.assign(T,{"लॉगिन": "Log in", "साइन अप": "Sign up", "पता": "Address", "OTP भेजें": "Send OTP", "OTP डालें": "Enter OTP", "OTP जाँचें": "Verify OTP", "लॉगआउट": "Log out", "डेमो में SMS नहीं भेजा जाता, OTP इसी स्क्रीन पर दिखता है। असली जानकारी न भरें।": "The demo sends no SMS; the OTP appears on this screen. Do not enter real details.", "डेमो OTP": "Demo OTP", "सही 10 अंकों का मोबाइल नंबर डालें।": "Enter a valid 10-digit mobile number.", "यह नंबर रजिस्टर्ड नहीं है। पहले साइन अप करें।": "This number is not registered. Sign up first.", "यह नंबर पहले से रजिस्टर्ड है। लॉगिन करें।": "This number is already registered. Log in.", "OTP गलत है।": "Wrong OTP."});
+Object.assign(T,{"Google से जारी रखें (डेमो)": "Continue with Google (demo)", "प्रोफ़ाइल सेव करें": "Save profile", "यह डेमो है। Google से कोई जुड़ाव नहीं होता और कोई पासवर्ड नहीं माँगा जाता। असली जानकारी न भरें।": "This is a demo. It does not connect to Google and asks for no password. Do not enter real details.", "अपनी प्रोफ़ाइल पूरी करें।": "Complete your profile."});
+Object.assign(T,{"मोबाइल नंबर से पुष्टि करें": "Verify with mobile number", "Google से पुष्टि करें": "Verify with Google", "ईमेल से पुष्टि करें": "Verify with email", "यह डेमो है। कोई SMS या ईमेल नहीं भेजा जाता, कोड इसी स्क्रीन पर दिखता है, और Google से कोई जुड़ाव नहीं होता। असली जानकारी न भरें।": "This is a demo. No SMS or email is sent, the code appears on this screen, and it does not connect to Google. Do not enter real details.", "ईमेल": "Email", "कोड भेजें": "Send code", "कोड डालें": "Enter code", "कोड जाँचें": "Verify code", "वापस": "Back", "डेमो कोड": "Demo code", "कोड गलत है।": "Wrong code."});
+Object.assign(T,{"लॉगिन करें या नया खाता बनाएँ": "Log in or create an account", "Google से जारी रखें": "Continue with Google", "या": "or", "ईमेल या मोबाइल नंबर": "Email or mobile number", "जारी रखें": "Continue", "सही ईमेल या मोबाइल नंबर डालें।": "Enter a valid email or mobile number."});
+Object.assign(T,{"डेमो OTP (कोई SMS नहीं भेजा गया)": "Demo OTP (no SMS was sent)"});
+Object.assign(T,{"शहर की डोनर लिस्ट": "City donor list", "इस शहर में इस ग्रुप का कोई डोनर नहीं मिला।": "No donor of this group found in this city."});
+Object.assign(T,{"प्राइवेसी पॉलिसी": "Privacy policy", "यह डेमो के लिए मसौदा है। लाइव करने से पहले इसकी कानूनी जाँच कराएँ।": "This is a draft for the demo. Get it legally reviewed before going live.", "हम क्या लेते हैं: नाम, ब्लड ग्रुप, पता, मोबाइल नंबर, ईमेल (अगर आप उससे लॉगिन करें) और आपकी डाली हुई ज़रूरत।": "What we take: name, blood group, address, mobile number, email (if you log in with it) and the requests you post.", "उद्देश्य: रक्त डोनर और ज़रूरतमंद को जोड़ना।": "Purpose: to connect blood donors with people who need blood.", "कौन क्या देखता है: डोनर सूची में नाम, ब्लड ग्रुप और शहर दिखते हैं। ज़रूरत में अस्पताल और संपर्क नंबर दिखता है।": "Who sees what: donor lists show name, blood group and city. A request shows the hospital and contact number.", "जानकारी कहाँ रहती है: इस डेमो में जानकारी किसी सर्वर पर नहीं भेजी जाती। लॉगिन और प्रोफ़ाइल की जानकारी इसी ब्राउज़र में सेव रहती है।": "Where it is kept: this demo sends nothing to a server. Login and profile details are saved in this browser.", "हटाना: डोनर जानकारी ‘डोनर बनें’ पेज से हटा सकते हैं। सेव की गई प्रोफ़ाइल ब्राउज़र का साइट डेटा साफ़ करने से हटती है।": "Deleting: remove donor details from the Become a donor page. The saved profile is removed by clearing the browser's site data.", "संपर्क: [आपका ईमेल]": "Contact: [your email]"});
+Object.assign(T,{"एडिट करें": "Edit"});
+Object.assign(T,{"रक्तदान महादान": "Donate blood, save lives"});
+Object.assign(T,{"लाइव रिक्वेस्ट": "Live requests"});
+Object.assign(T,{"आपके शहर में अभी कोई रिक्वेस्ट नहीं है।": "There are no requests in your city yet."});
+const LG={"as": {"लाइव रिक्वेस्ट": "লাইভ অনুৰোধ", "ज़रूरत डालें": "প্ৰয়োজন জনাওক", "डोनर बनें": "দাতা হওক", "डोनर खोजें": "দাতা বিচাৰক", "शहर की डोनर लिस्ट": "চহৰৰ দাতা তালিকা", "प्राइवेसी पॉलिसी": "গোপনীয়তা নীতি", "लॉगआउट": "লগ আউট", "नाम": "নাম", "ब्लड ग्रुप": "তেজৰ গ্ৰুপ", "प्रदेश": "ৰাজ্য", "शहर": "চহৰ", "पता": "ঠিকনা", "मोबाइल नंबर": "মোবাইল নম্বৰ", "अस्पताल": "চিকিৎসালয়", "कितनी यूनिट": "কিমান ইউনিট", "कब तक चाहिए": "কেতিয়ালৈ লাগে", "संपर्क नंबर": "যোগাযোগ নম্বৰ", "चुनें": "বাছনি কৰক", "सभी": "সকলো", "जारी रखें": "আগবাঢ়ক", "Google से जारी रखें": "Google ৰ সৈতে আগবাঢ়ক", "ज़रूरत प्रकाशित करें": "অনুৰোধ প্ৰকাশ কৰক", "डोनर के रूप में जुड़ें": "দাতা হিচাপে যোগ দিয়ক", "एडिट करें": "সম্পাদনা কৰক", "मेरी जानकारी हटाएँ": "মোৰ তথ্য মচক", "OTP डालें": "OTP দিয়ক", "OTP जाँचें": "OTP পৰীক্ষা কৰক", "रक्तदान महादान": "ৰক্তদান মহাদান", "लॉगिन करें या नया खाता बनाएँ": "লগ ইন কৰক বা নতুন একাউণ্ট খোলক", "ईमेल या मोबाइल नंबर": "ইমেইল বা মোবাইল নম্বৰ", "कोड डालें": "ক'ড দিয়ক", "कोड जाँचें": "ক'ড পৰীক্ষা কৰক", "वापस": "উভতি যাওক", "या": "বা", "सभी प्रदेश": "সকলো ৰাজ্য", "सभी शहर": "সকলো চহৰ"}, "bn": {"लाइव रिक्वेस्ट": "লাইভ অনুরোধ", "ज़रूरत डालें": "প্রয়োজন জানান", "डोनर बनें": "দাতা হন", "डोनर खोजें": "দাতা খুঁজুন", "शहर की डोनर लिस्ट": "শহরের দাতা তালিকা", "प्राइवेसी पॉलिसी": "গোপনীয়তা নীতি", "लॉगआउट": "লগ আউট", "नाम": "নাম", "ब्लड ग्रुप": "রক্তের গ্রুপ", "प्रदेश": "রাজ্য", "शहर": "শহর", "पता": "ঠিকানা", "मोबाइल नंबर": "মোবাইল নম্বর", "अस्पताल": "হাসপাতাল", "कितनी यूनिट": "কত ইউনিট", "कब तक चाहिए": "কবের মধ্যে চাই", "संपर्क नंबर": "যোগাযোগ নম্বর", "चुनें": "বেছে নিন", "सभी": "সব", "जारी रखें": "এগিয়ে যান", "Google से जारी रखें": "Google দিয়ে এগিয়ে যান", "ज़रूरत प्रकाशित करें": "অনুরোধ প্রকাশ করুন", "डोनर के रूप में जुड़ें": "দাতা হিসেবে যোগ দিন", "एडिट करें": "সম্পাদনা করুন", "मेरी जानकारी हटाएँ": "আমার তথ্য মুছুন", "OTP डालें": "OTP দিন", "OTP जाँचें": "OTP যাচাই করুন", "रक्तदान महादान": "রক্তদান মহাদান", "लॉगिन करें या नया खाता बनाएँ": "লগ ইন করুন বা নতুন অ্যাকাউন্ট খুলুন", "ईमेल या मोबाइल नंबर": "ইমেল বা মোবাইল নম্বর", "कोड डालें": "কোড দিন", "कोड जाँचें": "কোড যাচাই করুন", "वापस": "ফিরে যান", "या": "অথবা", "सभी प्रदेश": "সব রাজ্য", "सभी शहर": "সব শহর"}, "brx": {"लाइव रिक्वेस्ट": "लाइभ खावलायनाय", "ज़रूरत डालें": "गोनांथि फोसाव", "डोनर बनें": "दान होग्रा जा", "डोनर खोजें": "दान होग्राखौ नागिर", "शहर की डोनर लिस्ट": "नोगोरनि दान होग्रा फारिलाइ", "प्राइवेसी पॉलिसी": "गुथल नेम", "लॉगआउट": "लग आउट", "नाम": "मुं", "ब्लड ग्रुप": "थै हानजा", "प्रदेश": "रायजो", "शहर": "नोगोर", "पता": "थं", "मोबाइल नंबर": "मबाइल नम्बर", "अस्पताल": "देहा फाहामसालि", "कितनी यूनिट": "बेसे इउनिट", "कब तक चाहिए": "माब्लासिम नांगौ", "संपर्क नंबर": "सोमोन्दो नम्बर", "चुनें": "सायख", "सभी": "गासै", "जारी रखें": "सिगां थां", "Google से जारी रखें": "Google जों सिगां थां", "ज़रूरत प्रकाशित करें": "गोनांथि फोसाव", "डोनर के रूप में जुड़ें": "दान होग्रा महरै नाजा", "एडिट करें": "सुजु", "मेरी जानकारी हटाएँ": "आंनि खौरां खोमोर", "OTP डालें": "OTP हो", "OTP जाँचें": "OTP आनजाद खालाम", "रक्तदान महादान": "थै दान गेदेमा दान", "लॉगिन करें या नया खाता बनाएँ": "लग इन खालाम एबा गोदान एकाउन्ट खेव", "ईमेल या मोबाइल नंबर": "इमेल एबा मबाइल नम्बर", "कोड डालें": "कड हो", "कोड जाँचें": "कड आनजाद खालाम", "वापस": "उनथिं", "या": "एबा", "सभी प्रदेश": "गासै रायजो", "सभी शहर": "गासै नोगोर"}, "doi": {"लाइव रिक्वेस्ट": "लाइव अर्जां", "ज़रूरत डालें": "लोड़ पाओ", "डोनर बनें": "दानी बनो", "डोनर खोजें": "दानी तुप्पो", "शहर की डोनर लिस्ट": "शैह्‌र दी दानी सूची", "प्राइवेसी पॉलिसी": "निजता नीति", "लॉगआउट": "लॉगआउट", "नाम": "नांऽ", "ब्लड ग्रुप": "खून ग्रुप", "प्रदेश": "प्रदेश", "शहर": "शैह्‌र", "पता": "पता", "मोबाइल नंबर": "मोबाइल नंबर", "अस्पताल": "अस्पताल", "कितनी यूनिट": "किन्ने यूनिट", "कब तक चाहिए": "कदूं तगर लोड़िदा", "संपर्क नंबर": "संपर्क नंबर", "चुनें": "चुनो", "सभी": "सारे", "जारी रखें": "जारी रक्खो", "Google से जारी रखें": "Google कन्नै जारी रक्खो", "ज़रूरत प्रकाशित करें": "लोड़ प्रकाशत करो", "डोनर के रूप में जुड़ें": "दानी दे रूपै च जुड़ो", "एडिट करें": "संपादन करो", "मेरी जानकारी हटाएँ": "मेरी जानकारी हटाओ", "OTP डालें": "OTP पाओ", "OTP जाँचें": "OTP जांचो", "रक्तदान महादान": "खूनदान महादान", "लॉगिन करें या नया खाता बनाएँ": "लॉगिन करो जां नमां खाता बनाओ", "ईमेल या मोबाइल नंबर": "ईमेल जां मोबाइल नंबर", "कोड डालें": "कोड पाओ", "कोड जाँचें": "कोड जांचो", "वापस": "पिच्छें", "या": "जां", "सभी प्रदेश": "सारे प्रदेश", "सभी शहर": "सारे शैह्‌र"}, "gu": {"लाइव रिक्वेस्ट": "લાઇવ વિનંતીઓ", "ज़रूरत डालें": "જરૂરિયાત મૂકો", "डोनर बनें": "દાતા બનો", "डोनर खोजें": "દાતા શોધો", "शहर की डोनर लिस्ट": "શહેરની દાતા યાદી", "प्राइवेसी पॉलिसी": "ગોપનીયતા નીતિ", "लॉगआउट": "લૉગ આઉટ", "नाम": "નામ", "ब्लड ग्रुप": "બ્લડ ગ્રુપ", "प्रदेश": "રાજ્ય", "शहर": "શહેર", "पता": "સરનામું", "मोबाइल नंबर": "મોબાઇલ નંબર", "अस्पताल": "હોસ્પિટલ", "कितनी यूनिट": "કેટલા યુનિટ", "कब तक चाहिए": "ક્યાં સુધીમાં જોઈએ", "संपर्क नंबर": "સંપર્ક નંબર", "चुनें": "પસંદ કરો", "सभी": "બધા", "जारी रखें": "આગળ વધો", "Google से जारी रखें": "Google થી આગળ વધો", "ज़रूरत प्रकाशित करें": "જરૂરિયાત પ્રકાશિત કરો", "डोनर के रूप में जुड़ें": "દાતા તરીકે જોડાઓ", "एडिट करें": "ફેરફાર કરો", "मेरी जानकारी हटाएँ": "મારી માહિતી હટાવો", "OTP डालें": "OTP નાખો", "OTP जाँचें": "OTP તપાસો", "रक्तदान महादान": "રક્તદાન મહાદાન", "लॉगिन करें या नया खाता बनाएँ": "લૉગિન કરો અથવા નવું ખાતું બનાવો", "ईमेल या मोबाइल नंबर": "ઈમેલ અથવા મોબાઇલ નંબર", "कोड डालें": "કોડ નાખો", "कोड जाँचें": "કોડ તપાસો", "वापस": "પાછા", "या": "અથવા", "सभी प्रदेश": "બધા રાજ્ય", "सभी शहर": "બધા શહેર"}, "kn": {"लाइव रिक्वेस्ट": "ಲೈವ್ ವಿನಂತಿಗಳು", "ज़रूरत डालें": "ಅಗತ್ಯ ಸಲ್ಲಿಸಿ", "डोनर बनें": "ದಾನಿಯಾಗಿ", "डोनर खोजें": "ದಾನಿಗಳನ್ನು ಹುಡುಕಿ", "शहर की डोनर लिस्ट": "ನಗರದ ದಾನಿಗಳ ಪಟ್ಟಿ", "प्राइवेसी पॉलिसी": "ಗೌಪ್ಯತಾ ನೀತಿ", "लॉगआउट": "ಲಾಗ್ ಔಟ್", "नाम": "ಹೆಸರು", "ब्लड ग्रुप": "ರಕ್ತದ ಗುಂಪು", "प्रदेश": "ರಾಜ್ಯ", "शहर": "ನಗರ", "पता": "ವಿಳಾಸ", "मोबाइल नंबर": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", "अस्पताल": "ಆಸ್ಪತ್ರೆ", "कितनी यूनिट": "ಎಷ್ಟು ಯೂನಿಟ್", "कब तक चाहिए": "ಯಾವಾಗೊಳಗೆ ಬೇಕು", "संपर्क नंबर": "ಸಂಪರ್ಕ ಸಂಖ್ಯೆ", "चुनें": "ಆಯ್ಕೆಮಾಡಿ", "सभी": "ಎಲ್ಲಾ", "जारी रखें": "ಮುಂದುವರಿಸಿ", "Google से जारी रखें": "Google ಮೂಲಕ ಮುಂದುವರಿಸಿ", "ज़रूरत प्रकाशित करें": "ಅಗತ್ಯವನ್ನು ಪ್ರಕಟಿಸಿ", "डोनर के रूप में जुड़ें": "ದಾನಿಯಾಗಿ ಸೇರಿ", "एडिट करें": "ತಿದ್ದಿ", "मेरी जानकारी हटाएँ": "ನನ್ನ ಮಾಹಿತಿ ಅಳಿಸಿ", "OTP डालें": "OTP ನಮೂದಿಸಿ", "OTP जाँचें": "OTP ಪರಿಶೀಲಿಸಿ", "रक्तदान महादान": "ರಕ್ತದಾನ ಮಹಾದಾನ", "लॉगिन करें या नया खाता बनाएँ": "ಲಾಗಿನ್ ಆಗಿ ಅಥವಾ ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ", "ईमेल या मोबाइल नंबर": "ಇಮೇಲ್ ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", "कोड डालें": "ಕೋಡ್ ನಮೂದಿಸಿ", "कोड जाँचें": "ಕೋಡ್ ಪರಿಶೀಲಿಸಿ", "वापस": "ಹಿಂದೆ", "या": "ಅಥವಾ", "सभी प्रदेश": "ಎಲ್ಲಾ ರಾಜ್ಯಗಳು", "सभी शहर": "ಎಲ್ಲಾ ನಗರಗಳು"}, "ks": {"लाइव रिक्वेस्ट": "لایِو درخواستہٕ", "ज़रूरत डालें": "ضرورت تراوِو", "डोनर बनें": "عطیہ دِنہٕ وول بنِو", "डोनर खोजें": "عطیہ دِنہٕ وول ژھانڈِو", "शहर की डोनर लिस्ट": "شہرٕچ عطیہ دہندٕ فہرِست", "प्राइवेसी पॉलिसी": "رازداری پالیسی", "लॉगआउट": "لاگ آوٹ", "नाम": "ناو", "ब्लड ग्रुप": "خوٗن گروپ", "प्रदेश": "ریاست", "शहर": "شہر", "पता": "پتہ", "मोबाइल नंबर": "موبایل نمبر", "अस्पताल": "ہسپتال", "कितनी यूनिट": "کٲژاہ یوٗنِٹ", "कब तक चाहिए": "کر تام گژھِ", "संपर्क नंबर": "رٲبطہٕ نمبر", "चुनें": "ژٲرِو", "सभी": "سٲری", "जारी रखें": "برونٛہہ پٔکِو", "Google से जारी रखें": "Google سۭتۍ برونٛہہ پٔکِو", "ज़रूरत प्रकाशित करें": "ضرورت شایع کٔرِو", "डोनर के रूप में जुड़ें": "عطیہ دِنہٕ وول بٔنِتھ رلِو", "एडिट करें": "ترمیم کٔرِو", "मेरी जानकारी हटाएँ": "میون معلومات ہٹٲوِو", "OTP डालें": "OTP تراوِو", "OTP जाँचें": "OTP جانچ کٔرِو", "रक्तदान महादान": "خوٗن عطیہ بوٚڑ عطیہ", "लॉगिन करें या नया खाता बनाएँ": "لاگ اِن کٔرِو یا نوٚو کھاتہٕ بنٲوِو", "ईमेल या मोबाइल नंबर": "ای میل یا موبایل نمبر", "कोड डालें": "کوڈ تراوِو", "कोड जाँचें": "کوڈ جانچ کٔرِو", "वापस": "واپس", "या": "یا", "सभी प्रदेश": "سٲری ریاستہٕ", "सभी शहर": "سٲری شہر"}, "kok": {"लाइव रिक्वेस्ट": "लाइव्ह विनवण्यो", "ज़रूरत डालें": "गरज घालात", "डोनर बनें": "दाते जायात", "डोनर खोजें": "दाते सोदात", "शहर की डोनर लिस्ट": "शाराची दाते वळेरी", "प्राइवेसी पॉलिसी": "गुप्तताय धोरण", "लॉगआउट": "लॉग आवट", "नाम": "नांव", "ब्लड ग्रुप": "रगत गट", "प्रदेश": "राज्य", "शहर": "शार", "पता": "पत्तो", "मोबाइल नंबर": "मोबायल नंबर", "अस्पताल": "इस्पितळ", "कितनी यूनिट": "कितले युनिट", "कब तक चाहिए": "केदे मेरेन जाय", "संपर्क नंबर": "संपर्क नंबर", "चुनें": "वेंचात", "सभी": "सगळे", "जारी रखें": "फुडें वचात", "Google से जारी रखें": "Google वरवीं फुडें वचात", "ज़रूरत प्रकाशित करें": "गरज उजवाडायात", "डोनर के रूप में जुड़ें": "दाते म्हूण वांटेकार जायात", "एडिट करें": "संपादन करात", "मेरी जानकारी हटाएँ": "म्हजी म्हायती काडात", "OTP डालें": "OTP घालात", "OTP जाँचें": "OTP तपासात", "रक्तदान महादान": "रगतदान म्हादान", "लॉगिन करें या नया खाता बनाएँ": "लॉगिन करात वा नवें खातें तयार करात", "ईमेल या मोबाइल नंबर": "ईमेल वा मोबायल नंबर", "कोड डालें": "कोड घालात", "कोड जाँचें": "कोड तपासात", "वापस": "फाटीं", "या": "वा", "सभी प्रदेश": "सगळीं राज्यां", "सभी शहर": "सगळीं शारां"}, "mai": {"लाइव रिक्वेस्ट": "लाइव अनुरोध", "ज़रूरत डालें": "आवश्यकता दिअ", "डोनर बनें": "दाता बनू", "डोनर खोजें": "दाता खोजू", "शहर की डोनर लिस्ट": "शहरक दाता सूची", "प्राइवेसी पॉलिसी": "गोपनीयता नीति", "लॉगआउट": "लॉगआउट", "नाम": "नाम", "ब्लड ग्रुप": "ब्लड ग्रुप", "प्रदेश": "प्रदेश", "शहर": "शहर", "पता": "पता", "मोबाइल नंबर": "मोबाइल नंबर", "अस्पताल": "अस्पताल", "कितनी यूनिट": "कतेक यूनिट", "कब तक चाहिए": "कहिया धरि चाही", "संपर्क नंबर": "संपर्क नंबर", "चुनें": "चुनू", "सभी": "सभ", "जारी रखें": "आगू बढ़ू", "Google से जारी रखें": "Google सँ आगू बढ़ू", "ज़रूरत प्रकाशित करें": "आवश्यकता प्रकाशित करू", "डोनर के रूप में जुड़ें": "दाताक रूपमे जुड़ू", "एडिट करें": "संपादन करू", "मेरी जानकारी हटाएँ": "हमर जानकारी हटाउ", "OTP डालें": "OTP दिअ", "OTP जाँचें": "OTP जाँचू", "रक्तदान महादान": "रक्तदान महादान", "लॉगिन करें या नया खाता बनाएँ": "लॉगिन करू वा नव खाता बनाउ", "ईमेल या मोबाइल नंबर": "ईमेल वा मोबाइल नंबर", "कोड डालें": "कोड दिअ", "कोड जाँचें": "कोड जाँचू", "वापस": "पाछाँ", "या": "वा", "सभी प्रदेश": "सभ प्रदेश", "सभी शहर": "सभ शहर"}, "ml": {"लाइव रिक्वेस्ट": "തത്സമയ അഭ്യർത്ഥനകൾ", "ज़रूरत डालें": "ആവശ്യം ചേർക്കുക", "डोनर बनें": "ദാതാവാകുക", "डोनर खोजें": "ദാതാവിനെ തിരയുക", "शहर की डोनर लिस्ट": "നഗരത്തിലെ ദാതാക്കൾ", "प्राइवेसी पॉलिसी": "സ്വകാര്യതാ നയം", "लॉगआउट": "ലോഗ് ഔട്ട്", "नाम": "പേര്", "ब्लड ग्रुप": "രക്തഗ്രൂപ്പ്", "प्रदेश": "സംസ്ഥാനം", "शहर": "നഗരം", "पता": "വിലാസം", "मोबाइल नंबर": "മൊബൈൽ നമ്പർ", "अस्पताल": "ആശുപത്രി", "कितनी यूनिट": "എത്ര യൂണിറ്റ്", "कब तक चाहिए": "എന്നത്തേക്ക് വേണം", "संपर्क नंबर": "ബന്ധപ്പെടേണ്ട നമ്പർ", "चुनें": "തിരഞ്ഞെടുക്കുക", "सभी": "എല്ലാം", "जारी रखें": "തുടരുക", "Google से जारी रखें": "Google ഉപയോഗിച്ച് തുടരുക", "ज़रूरत प्रकाशित करें": "ആവശ്യം പ്രസിദ്ധീകരിക്കുക", "डोनर के रूप में जुड़ें": "ദാതാവായി ചേരുക", "एडिट करें": "തിരുത്തുക", "मेरी जानकारी हटाएँ": "എന്റെ വിവരങ്ങൾ നീക്കുക", "OTP डालें": "OTP നൽകുക", "OTP जाँचें": "OTP പരിശോധിക്കുക", "रक्तदान महादान": "രക്തദാനം മഹാദാനം", "लॉगिन करें या नया खाता बनाएँ": "ലോഗിൻ ചെയ്യുക അല്ലെങ്കിൽ പുതിയ അക്കൗണ്ട് തുടങ്ങുക", "ईमेल या मोबाइल नंबर": "ഇമെയിൽ അല്ലെങ്കിൽ മൊബൈൽ നമ്പർ", "कोड डालें": "കോഡ് നൽകുക", "कोड जाँचें": "കോഡ് പരിശോധിക്കുക", "वापस": "തിരികെ", "या": "അല്ലെങ്കിൽ", "सभी प्रदेश": "എല്ലാ സംസ്ഥാനങ്ങളും", "सभी शहर": "എല്ലാ നഗരങ്ങളും"}, "mni": {"लाइव रिक्वेस्ट": "লাইভ রিক্বেস্ত", "ज़रूरत डालें": "দরকার থাদবীয়ু", "डोनर बनें": "দোনর ওইবীয়ু", "डोनर खोजें": "দোনর থিবীয়ু", "शहर की डोनर लिस्ट": "সহরগী দোনর লিস্ত", "प्राइवेसी पॉलिसी": "প্রাইভেসী পোলিসী", "लॉगआउट": "লোগ আউত", "नाम": "মিং", "ब्लड ग्रुप": "ঈ গ্রুপ", "प्रदेश": "স্তেত", "शहर": "সহর", "पता": "এদ্রেস", "मोबाइल नंबर": "মোবাইল নম্বর", "अस्पताल": "হোস্পিতাল", "कितनी यूनिट": "য়ুনিত কয়া", "कब तक चाहिए": "করম্বা মতম ফাওবা পাম্বগে", "संपर्क नंबर": "পাউ ফাওনবা নম্বর", "चुनें": "খনবীয়ু", "सभी": "পুম্নমক", "जारी रखें": "মখা চত্থবীয়ু", "Google से जारी रखें": "Google না মখা চত্থবীয়ু", "ज़रूरत प्रकाशित करें": "দরকার ফোংবীয়ু", "डोनर के रूप में जुड़ें": "দোনর ওইনা য়াওবীয়ু", "एडिट करें": "শেমদোকপীয়ু", "मेरी जानकारी हटाएँ": "ঐগী ইনফোর্মেসন লৌথোকউ", "OTP डालें": "OTP হাপ্পীয়ু", "OTP जाँचें": "OTP য়েংশিনবীয়ু", "रक्तदान महादान": "ঈ কৎপা অচৌবা খুদোল", "लॉगिन करें या नया खाता बनाएँ": "লোগ ইন তৌবীয়ু নত্রগা অনৌবা একাউন্ত শেম্বীয়ু", "ईमेल या मोबाइल नंबर": "ইমেল নত্রগা মোবাইল নম্বর", "कोड डालें": "কোদ হাপ্পীয়ু", "कोड जाँचें": "কোদ য়েংশিনবীয়ু", "वापस": "হল্লু", "या": "নত্রগা", "सभी प्रदेश": "স্তেত পুম্নমক", "सभी शहर": "সহর পুম্নমক"}, "mr": {"लाइव रिक्वेस्ट": "थेट विनंत्या", "ज़रूरत डालें": "गरज नोंदवा", "डोनर बनें": "दाता बना", "डोनर खोजें": "दाता शोधा", "शहर की डोनर लिस्ट": "शहरातील दाता यादी", "प्राइवेसी पॉलिसी": "गोपनीयता धोरण", "लॉगआउट": "लॉग आउट", "नाम": "नाव", "ब्लड ग्रुप": "रक्तगट", "प्रदेश": "राज्य", "शहर": "शहर", "पता": "पत्ता", "मोबाइल नंबर": "मोबाईल नंबर", "अस्पताल": "रुग्णालय", "कितनी यूनिट": "किती युनिट", "कब तक चाहिए": "कधीपर्यंत हवे", "संपर्क नंबर": "संपर्क क्रमांक", "चुनें": "निवडा", "सभी": "सर्व", "जारी रखें": "पुढे जा", "Google से जारी रखें": "Google ने पुढे जा", "ज़रूरत प्रकाशित करें": "गरज प्रकाशित करा", "डोनर के रूप में जुड़ें": "दाता म्हणून सामील व्हा", "एडिट करें": "संपादन करा", "मेरी जानकारी हटाएँ": "माझी माहिती हटवा", "OTP डालें": "OTP टाका", "OTP जाँचें": "OTP तपासा", "रक्तदान महादान": "रक्तदान महादान", "लॉगिन करें या नया खाता बनाएँ": "लॉगिन करा किंवा नवीन खाते उघडा", "ईमेल या मोबाइल नंबर": "ईमेल किंवा मोबाईल नंबर", "कोड डालें": "कोड टाका", "कोड जाँचें": "कोड तपासा", "वापस": "मागे", "या": "किंवा", "सभी प्रदेश": "सर्व राज्ये", "सभी शहर": "सर्व शहरे"}, "ne": {"लाइव रिक्वेस्ट": "लाइभ अनुरोधहरू", "ज़रूरत डालें": "आवश्यकता राख्नुहोस्", "डोनर बनें": "दाता बन्नुहोस्", "डोनर खोजें": "दाता खोज्नुहोस्", "शहर की डोनर लिस्ट": "सहरको दाता सूची", "प्राइवेसी पॉलिसी": "गोपनीयता नीति", "लॉगआउट": "लग आउट", "नाम": "नाम", "ब्लड ग्रुप": "रक्त समूह", "प्रदेश": "राज्य", "शहर": "सहर", "पता": "ठेगाना", "मोबाइल नंबर": "मोबाइल नम्बर", "अस्पताल": "अस्पताल", "कितनी यूनिट": "कति युनिट", "कब तक चाहिए": "कहिलेसम्म चाहिन्छ", "संपर्क नंबर": "सम्पर्क नम्बर", "चुनें": "छान्नुहोस्", "सभी": "सबै", "जारी रखें": "जारी राख्नुहोस्", "Google से जारी रखें": "Google बाट जारी राख्नुहोस्", "ज़रूरत प्रकाशित करें": "आवश्यकता प्रकाशित गर्नुहोस्", "डोनर के रूप में जुड़ें": "दाताको रूपमा जोडिनुहोस्", "एडिट करें": "सम्पादन गर्नुहोस्", "मेरी जानकारी हटाएँ": "मेरो जानकारी हटाउनुहोस्", "OTP डालें": "OTP हाल्नुहोस्", "OTP जाँचें": "OTP जाँच्नुहोस्", "रक्तदान महादान": "रक्तदान महादान", "लॉगिन करें या नया खाता बनाएँ": "लग इन गर्नुहोस् वा नयाँ खाता बनाउनुहोस्", "ईमेल या मोबाइल नंबर": "इमेल वा मोबाइल नम्बर", "कोड डालें": "कोड हाल्नुहोस्", "कोड जाँचें": "कोड जाँच्नुहोस्", "वापस": "पछाडि", "या": "वा", "सभी प्रदेश": "सबै राज्य", "सभी शहर": "सबै सहर"}, "or": {"लाइव रिक्वेस्ट": "ଲାଇଭ୍ ଅନୁରୋଧ", "ज़रूरत डालें": "ଆବଶ୍ୟକତା ଦିଅନ୍ତୁ", "डोनर बनें": "ଦାତା ହୁଅନ୍ତୁ", "डोनर खोजें": "ଦାତା ଖୋଜନ୍ତୁ", "शहर की डोनर लिस्ट": "ସହରର ଦାତା ତାଲିକା", "प्राइवेसी पॉलिसी": "ଗୋପନୀୟତା ନୀତି", "लॉगआउट": "ଲଗ୍ ଆଉଟ୍", "नाम": "ନାମ", "ब्लड ग्रुप": "ରକ୍ତ ଗ୍ରୁପ୍", "प्रदेश": "ରାଜ୍ୟ", "शहर": "ସହର", "पता": "ଠିକଣା", "मोबाइल नंबर": "ମୋବାଇଲ୍ ନମ୍ବର", "अस्पताल": "ଡାକ୍ତରଖାନା", "कितनी यूनिट": "କେତେ ୟୁନିଟ୍", "कब तक चाहिए": "କେବେ ସୁଦ୍ଧା ଦରକାର", "संपर्क नंबर": "ଯୋଗାଯୋଗ ନମ୍ବର", "चुनें": "ବାଛନ୍ତୁ", "सभी": "ସମସ୍ତ", "जारी रखें": "ଆଗକୁ ବଢ଼ନ୍ତୁ", "Google से जारी रखें": "Google ସହ ଆଗକୁ ବଢ଼ନ୍ତୁ", "ज़रूरत प्रकाशित करें": "ଆବଶ୍ୟକତା ପ୍ରକାଶ କରନ୍ତୁ", "डोनर के रूप में जुड़ें": "ଦାତା ଭାବେ ଯୋଗ ଦିଅନ୍ତୁ", "एडिट करें": "ସମ୍ପାଦନ କରନ୍ତୁ", "मेरी जानकारी हटाएँ": "ମୋ ତଥ୍ୟ ହଟାନ୍ତୁ", "OTP डालें": "OTP ଦିଅନ୍ତୁ", "OTP जाँचें": "OTP ଯାଞ୍ଚ କରନ୍ତୁ", "रक्तदान महादान": "ରକ୍ତଦାନ ମହାଦାନ", "लॉगिन करें या नया खाता बनाएँ": "ଲଗ୍ ଇନ୍ କରନ୍ତୁ ବା ନୂଆ ଖାତା ଖୋଲନ୍ତୁ", "ईमेल या मोबाइल नंबर": "ଇମେଲ୍ ବା ମୋବାଇଲ୍ ନମ୍ବର", "कोड डालें": "କୋଡ୍ ଦିଅନ୍ତୁ", "कोड जाँचें": "କୋଡ୍ ଯାଞ୍ଚ କରନ୍ତୁ", "वापस": "ପଛକୁ", "या": "ବା", "सभी प्रदेश": "ସମସ୍ତ ରାଜ୍ୟ", "सभी शहर": "ସମସ୍ତ ସହର"}, "pa": {"लाइव रिक्वेस्ट": "ਲਾਈਵ ਬੇਨਤੀਆਂ", "ज़रूरत डालें": "ਲੋੜ ਪਾਓ", "डोनर बनें": "ਦਾਨੀ ਬਣੋ", "डोनर खोजें": "ਦਾਨੀ ਲੱਭੋ", "शहर की डोनर लिस्ट": "ਸ਼ਹਿਰ ਦੀ ਦਾਨੀ ਸੂਚੀ", "प्राइवेसी पॉलिसी": "ਪਰਦੇਦਾਰੀ ਨੀਤੀ", "लॉगआउट": "ਲਾਗ ਆਊਟ", "नाम": "ਨਾਮ", "ब्लड ग्रुप": "ਖੂਨ ਗਰੁੱਪ", "प्रदेश": "ਰਾਜ", "शहर": "ਸ਼ਹਿਰ", "पता": "ਪਤਾ", "मोबाइल नंबर": "ਮੋਬਾਈਲ ਨੰਬਰ", "अस्पताल": "ਹਸਪਤਾਲ", "कितनी यूनिट": "ਕਿੰਨੇ ਯੂਨਿਟ", "कब तक चाहिए": "ਕਦੋਂ ਤੱਕ ਚਾਹੀਦਾ", "संपर्क नंबर": "ਸੰਪਰਕ ਨੰਬਰ", "चुनें": "ਚੁਣੋ", "सभी": "ਸਾਰੇ", "जारी रखें": "ਜਾਰੀ ਰੱਖੋ", "Google से जारी रखें": "Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ", "ज़रूरत प्रकाशित करें": "ਲੋੜ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ", "डोनर के रूप में जुड़ें": "ਦਾਨੀ ਵਜੋਂ ਜੁੜੋ", "एडिट करें": "ਸੋਧੋ", "मेरी जानकारी हटाएँ": "ਮੇਰੀ ਜਾਣਕਾਰੀ ਹਟਾਓ", "OTP डालें": "OTP ਪਾਓ", "OTP जाँचें": "OTP ਜਾਂਚੋ", "रक्तदान महादान": "ਖੂਨਦਾਨ ਮਹਾਂਦਾਨ", "लॉगिन करें या नया खाता बनाएँ": "ਲਾਗਇਨ ਕਰੋ ਜਾਂ ਨਵਾਂ ਖਾਤਾ ਬਣਾਓ", "ईमेल या मोबाइल नंबर": "ਈਮੇਲ ਜਾਂ ਮੋਬਾਈਲ ਨੰਬਰ", "कोड डालें": "ਕੋਡ ਪਾਓ", "कोड जाँचें": "ਕੋਡ ਜਾਂਚੋ", "वापस": "ਪਿੱਛੇ", "या": "ਜਾਂ", "सभी प्रदेश": "ਸਾਰੇ ਰਾਜ", "सभी शहर": "ਸਾਰੇ ਸ਼ਹਿਰ"}, "sa": {"लाइव रिक्वेस्ट": "सद्यः प्रार्थनाः", "ज़रूरत डालें": "आवश्यकतां लिखत", "डोनर बनें": "दाता भवत", "डोनर खोजें": "दातारम् अन्विष्यत", "शहर की डोनर लिस्ट": "नगरस्य दातृसूची", "प्राइवेसी पॉलिसी": "गोपनीयतानीतिः", "लॉगआउट": "निर्गमनम्", "नाम": "नाम", "ब्लड ग्रुप": "रक्तवर्गः", "प्रदेश": "राज्यम्", "शहर": "नगरम्", "पता": "सङ्केतः", "मोबाइल नंबर": "चलदूरवाणीसङ्ख्या", "अस्पताल": "चिकित्सालयः", "कितनी यूनिट": "कति एककानि", "कब तक चाहिए": "कदा पर्यन्तम् आवश्यकम्", "संपर्क नंबर": "सम्पर्कसङ्ख्या", "चुनें": "चिनुत", "सभी": "सर्वे", "जारी रखें": "अग्रे गच्छत", "Google से जारी रखें": "Google द्वारा अग्रे गच्छत", "ज़रूरत प्रकाशित करें": "आवश्यकतां प्रकाशयत", "डोनर के रूप में जुड़ें": "दातृरूपेण योगं कुरुत", "एडिट करें": "सम्पादयत", "मेरी जानकारी हटाएँ": "मम विवरणं निष्कासयत", "OTP डालें": "OTP लिखत", "OTP जाँचें": "OTP परीक्षध्वम्", "रक्तदान महादान": "रक्तदानं महादानम्", "लॉगिन करें या नया खाता बनाएँ": "प्रविशत अथवा नूतनं लेखां रचयत", "ईमेल या मोबाइल नंबर": "ईमेल अथवा चलदूरवाणीसङ्ख्या", "कोड डालें": "सङ्केताङ्कं लिखत", "कोड जाँचें": "सङ्केताङ्कं परीक्षध्वम्", "वापस": "प्रतिगच्छत", "या": "अथवा", "सभी प्रदेश": "सर्वाणि राज्यानि", "सभी शहर": "सर्वाणि नगराणि"}, "sat": {"लाइव रिक्वेस्ट": "ᱞᱟᱭᱤᱵᱷ ᱱᱮᱦᱚᱨ", "ज़रूरत डालें": "ᱞᱟᱹᱠᱛᱤ ᱚᱞ ᱢᱮ", "डोनर बनें": "ᱫᱟᱱᱤ ᱵᱮᱱᱟᱣ ᱢᱮ", "डोनर खोजें": "ᱫᱟᱱᱤ ᱯᱟᱱᱛᱮ ᱢᱮ", "शहर की डोनर लिस्ट": "ᱱᱟᱜᱟᱨ ᱫᱟᱱᱤ ᱞᱤᱥᱴᱤ", "प्राइवेसी पॉलिसी": "ᱱᱤᱥᱚᱱ ᱱᱤᱭᱚᱢ", "लॉगआउट": "ᱞᱚᱜᱽ ᱟᱣᱩᱴ", "नाम": "ᱧᱩᱛᱩᱢ", "ब्लड ग्रुप": "ᱢᱟᱭᱟᱢ ᱜᱩᱴ", "प्रदेश": "ᱯᱚᱱᱚᱛ", "शहर": "ᱱᱟᱜᱟᱨ", "पता": "ᱴᱷᱤᱠᱟᱹᱱᱟ", "मोबाइल नंबर": "ᱢᱳᱵᱟᱭᱤᱞ ᱱᱚᱢᱵᱚᱨ", "अस्पताल": "ᱦᱟᱥᱯᱟᱛᱟᱞ", "कितनी यूनिट": "ᱛᱤᱱᱟᱹᱜ ᱭᱩᱱᱤᱴ", "कब तक चाहिए": "ᱛᱤᱥ ᱫᱷᱟᱹᱵᱤᱡ ᱞᱟᱹᱠᱛᱤ", "संपर्क नंबर": "ᱡᱚᱜᱟᱡᱚᱜ ᱱᱚᱢᱵᱚᱨ", "चुनें": "ᱵᱟᱪᱷᱟᱣ ᱢᱮ", "सभी": "ᱡᱚᱛᱚ", "जारी रखें": "ᱞᱟᱦᱟᱜ ᱢᱮ", "Google से जारी रखें": "Google ᱛᱮ ᱞᱟᱦᱟᱜ ᱢᱮ", "ज़रूरत प्रकाशित करें": "ᱞᱟᱹᱠᱛᱤ ᱯᱟᱥᱱᱟᱣ ᱢᱮ", "डोनर के रूप में जुड़ें": "ᱫᱟᱱᱤ ᱞᱮᱠᱟᱛᱮ ᱥᱮᱞᱮᱫᱚᱜ ᱢᱮ", "एडिट करें": "ᱥᱟᱯᱲᱟᱣ ᱢᱮ", "मेरी जानकारी हटाएँ": "ᱤᱧᱟᱜ ᱵᱤᱵᱚᱨᱚᱬ ᱚᱪᱚᱜ ᱢᱮ", "OTP डालें": "OTP ᱟᱫᱮᱨ ᱢᱮ", "OTP जाँचें": "OTP ᱵᱤᱲᱟᱹᱣ ᱢᱮ", "रक्तदान महादान": "ᱢᱟᱭᱟᱢ ᱫᱟᱱ ᱢᱟᱨᱟᱝ ᱫᱟᱱ", "लॉगिन करें या नया खाता बनाएँ": "ᱵᱚᱞᱚᱱ ᱢᱮ ᱥᱮ ᱱᱟᱶᱟ ᱮᱠᱟᱣᱩᱱᱴ ᱵᱮᱱᱟᱣ ᱢᱮ", "ईमेल या मोबाइल नंबर": "ᱤᱢᱮᱞ ᱥᱮ ᱢᱳᱵᱟᱭᱤᱞ ᱱᱚᱢᱵᱚᱨ", "कोड डालें": "ᱠᱳᱰ ᱟᱫᱮᱨ ᱢᱮ", "कोड जाँचें": "ᱠᱳᱰ ᱵᱤᱲᱟᱹᱣ ᱢᱮ", "वापस": "ᱛᱟᱭᱚᱢ", "या": "ᱥᱮ", "सभी प्रदेश": "ᱡᱚᱛᱚ ᱯᱚᱱᱚᱛ", "सभी शहर": "ᱡᱚᱛᱚ ᱱᱟᱜᱟᱨ"}, "sd": {"लाइव रिक्वेस्ट": "لائيو درخواستون", "ज़रूरत डालें": "ضرورت لکو", "डोनर बनें": "عطيو ڏيندڙ بڻجو", "डोनर खोजें": "عطيو ڏيندڙ ڳوليو", "शहर की डोनर लिस्ट": "شهر جي ڏيندڙن جي فهرست", "प्राइवेसी पॉलिसी": "رازداري پاليسي", "लॉगआउट": "لاگ آئوٽ", "नाम": "نالو", "ब्लड ग्रुप": "رت جو گروپ", "प्रदेश": "رياست", "शहर": "شهر", "पता": "پتو", "मोबाइल नंबर": "موبائل نمبر", "अस्पताल": "اسپتال", "कितनी यूनिट": "ڪيترا يونٽ", "कब तक चाहिए": "ڪڏهن تائين گهرجي", "संपर्क नंबर": "رابطي نمبر", "चुनें": "چونڊيو", "सभी": "سڀ", "जारी रखें": "اڳتي وڌو", "Google से जारी रखें": "Google سان اڳتي وڌو", "ज़रूरत प्रकाशित करें": "ضرورت شايع ڪريو", "डोनर के रूप में जुड़ें": "ڏيندڙ طور شامل ٿيو", "एडिट करें": "سنواريو", "मेरी जानकारी हटाएँ": "منهنجي معلومات هٽايو", "OTP डालें": "OTP لکو", "OTP जाँचें": "OTP جاچيو", "रक्तदान महादान": "رت جو عطيو وڏو دان", "लॉगिन करें या नया खाता बनाएँ": "لاگ اِن ڪريو يا نئون کاتو ٺاهيو", "ईमेल या मोबाइल नंबर": "اي ميل يا موبائل نمبر", "कोड डालें": "ڪوڊ لکو", "कोड जाँचें": "ڪوڊ جاچيو", "वापस": "واپس", "या": "يا", "सभी प्रदेश": "سڀ رياستون", "सभी शहर": "سڀ شهر"}, "ta": {"लाइव रिक्वेस्ट": "நேரலை கோரிக்கைகள்", "ज़रूरत डालें": "தேவையைப் பதிவிடு", "डोनर बनें": "கொடையாளர் ஆகுங்கள்", "डोनर खोजें": "கொடையாளரைத் தேடு", "शहर की डोनर लिस्ट": "நகரக் கொடையாளர் பட்டியல்", "प्राइवेसी पॉलिसी": "தனியுரிமைக் கொள்கை", "लॉगआउट": "வெளியேறு", "नाम": "பெயர்", "ब्लड ग्रुप": "இரத்த வகை", "प्रदेश": "மாநிலம்", "शहर": "நகரம்", "पता": "முகவரி", "मोबाइल नंबर": "கைபேசி எண்", "अस्पताल": "மருத்துவமனை", "कितनी यूनिट": "எத்தனை யூனிட்", "कब तक चाहिए": "எப்போதுக்குள் தேவை", "संपर्क नंबर": "தொடர்பு எண்", "चुनें": "தேர்ந்தெடு", "सभी": "அனைத்தும்", "जारी रखें": "தொடரவும்", "Google से जारी रखें": "Google மூலம் தொடரவும்", "ज़रूरत प्रकाशित करें": "தேவையை வெளியிடு", "डोनर के रूप में जुड़ें": "கொடையாளராகச் சேரவும்", "एडिट करें": "திருத்து", "मेरी जानकारी हटाएँ": "என் விவரங்களை நீக்கு", "OTP डालें": "OTP உள்ளிடவும்", "OTP जाँचें": "OTP சரிபார்க்கவும்", "रक्तदान महादान": "இரத்த தானம் உயிர் தானம்", "लॉगिन करें या नया खाता बनाएँ": "உள்நுழையவும் அல்லது புதிய கணக்கு தொடங்கவும்", "ईमेल या मोबाइल नंबर": "மின்னஞ்சல் அல்லது கைபேசி எண்", "कोड डालें": "குறியீட்டை உள்ளிடவும்", "कोड जाँचें": "குறியீட்டைச் சரிபார்க்கவும்", "वापस": "பின்செல்", "या": "அல்லது", "सभी प्रदेश": "அனைத்து மாநிலங்கள்", "सभी शहर": "அனைத்து நகரங்கள்"}, "te": {"लाइव रिक्वेस्ट": "లైవ్ అభ్యర్థనలు", "ज़रूरत डालें": "అవసరం నమోదు చేయండి", "डोनर बनें": "దాతగా మారండి", "डोनर खोजें": "దాతలను వెతకండి", "शहर की डोनर लिस्ट": "నగర దాతల జాబితా", "प्राइवेसी पॉलिसी": "గోప్యతా విధానం", "लॉगआउट": "లాగ్ అవుట్", "नाम": "పేరు", "ब्लड ग्रुप": "రక్త గ్రూప్", "प्रदेश": "రాష్ట్రం", "शहर": "నగరం", "पता": "చిరునామా", "मोबाइल नंबर": "మొబైల్ నంబర్", "अस्पताल": "ఆసుపత్రి", "कितनी यूनिट": "ఎన్ని యూనిట్లు", "कब तक चाहिए": "ఎప్పటిలోగా కావాలి", "संपर्क नंबर": "సంప్రదించే నంబర్", "चुनें": "ఎంచుకోండి", "सभी": "అన్నీ", "जारी रखें": "కొనసాగించండి", "Google से जारी रखें": "Google తో కొనసాగించండి", "ज़रूरत प्रकाशित करें": "అవసరాన్ని ప్రచురించండి", "डोनर के रूप में जुड़ें": "దాతగా చేరండి", "एडिट करें": "సవరించండి", "मेरी जानकारी हटाएँ": "నా వివరాలు తొలగించండి", "OTP डालें": "OTP నమోదు చేయండి", "OTP जाँचें": "OTP తనిఖీ చేయండి", "रक्तदान महादान": "రక్తదానం మహాదానం", "लॉगिन करें या नया खाता बनाएँ": "లాగిన్ అవ్వండి లేదా కొత్త ఖాతా తెరవండి", "ईमेल या मोबाइल नंबर": "ఈమెయిల్ లేదా మొబైల్ నంబర్", "कोड डालें": "కోడ్ నమోదు చేయండి", "कोड जाँचें": "కోడ్ తనిఖీ చేయండి", "वापस": "వెనుకకు", "या": "లేదా", "सभी प्रदेश": "అన్ని రాష్ట్రాలు", "सभी शहर": "అన్ని నగరాలు"}, "ur": {"लाइव रिक्वेस्ट": "لائیو درخواستیں", "ज़रूरत डालें": "ضرورت درج کریں", "डोनर बनें": "عطیہ دہندہ بنیں", "डोनर खोजें": "عطیہ دہندہ تلاش کریں", "शहर की डोनर लिस्ट": "شہر کے عطیہ دہندگان", "प्राइवेसी पॉलिसी": "رازداری پالیسی", "लॉगआउट": "لاگ آؤٹ", "नाम": "نام", "ब्लड ग्रुप": "بلڈ گروپ", "प्रदेश": "ریاست", "शहर": "شہر", "पता": "پتہ", "मोबाइल नंबर": "موبائل نمبر", "अस्पताल": "ہسپتال", "कितनी यूनिट": "کتنے یونٹ", "कब तक चाहिए": "کب تک چاہیے", "संपर्क नंबर": "رابطہ نمبر", "चुनें": "منتخب کریں", "सभी": "سب", "जारी रखें": "جاری رکھیں", "Google से जारी रखें": "Google سے جاری رکھیں", "ज़रूरत प्रकाशित करें": "ضرورت شائع کریں", "डोनर के रूप में जुड़ें": "عطیہ دہندہ کے طور پر شامل ہوں", "एडिट करें": "ترمیم کریں", "मेरी जानकारी हटाएँ": "میری معلومات ہٹائیں", "OTP डालें": "OTP درج کریں", "OTP जाँचें": "OTP جانچیں", "रक्तदान महादान": "خون کا عطیہ عظیم عطیہ", "लॉगिन करें या नया खाता बनाएँ": "لاگ اِن کریں یا نیا اکاؤنٹ بنائیں", "ईमेल या मोबाइल नंबर": "ای میل یا موبائل نمبر", "कोड डालें": "کوڈ درج کریں", "कोड जाँचें": "کوڈ جانچیں", "वापस": "واپس", "या": "یا", "सभी प्रदेश": "تمام ریاستیں", "सभी शहर": "تمام شہر"}},DEVA=["hi","brx","doi","kok","mai","mr","ne","sa"];
+let lang="hi",en=false;const t=k=>LG[lang]?.[k]||(DEVA.includes(lang)?k:T[k]||k);
+for(const s of document.querySelectorAll(".bg"))G.forEach(g=>s.add(new Option(g,g)));
+function fill(st){const c=$(st.dataset.city);c.length=1;(S[st.value]||[]).forEach(x=>c.add(new Option(nm(x),x)));c.disabled=!st.value}
+for(const s of document.querySelectorAll(".state")){Object.keys(S).forEach(k=>s.add(new Option(nm(k),k)));s.onchange=()=>{fill(s);draw()};fill(s)}
+let donors=[["O+","उत्तर प्रदेश","लखनऊ"],["A+","उत्तर प्रदेश","कानपुर"],["B+","राजस्थान","जयपुर"],["O-","बिहार","पटना"],["AB+","मध्य प्रदेश","भोपाल"],["A-","दिल्ली","नई दिल्ली"],["B+","मध्य प्रदेश","विदिशा"],["O+","मध्य प्रदेश","विदिशा"]].map(([g,st,a],i)=>({n:i+1,g,st,a,p:"",s:false}));
+let reqs=[{g:"O+",st:"मध्य प्रदेश",c:"विदिशा",h:"नमूना अस्पताल",u:1,d:"आज",p:"नमूना नंबर"},{g:"B+",st:"उत्तर प्रदेश",c:"लखनऊ",h:"नमूना अस्पताल",u:2,d:"आज",p:"नमूना नंबर"}];
+const can=(d,r)=>{const t=x=>x.slice(0,-1),dt=t(d),rt=t(r);return (d.endsWith("-")||r.endsWith("+"))&&(dt==="O"||rt==="AB"||dt===rt)};
+function card(g,title,lines){const c=document.createElement("div");c.className="card";const b=document.createElement("span");b.className="grp";b.textContent=g;const d=document.createElement("div");const h=document.createElement("strong");h.textContent=title;d.append(h);lines.forEach(l=>{const p=document.createElement("p");p.className="mut";p.textContent=l;d.append(p)});c.append(b,d);return c}
+function cityList(){if(!cur)return;const g=$("cg").value;
+$("where").textContent=nm(cur.a)+", "+nm(cur.st);
+const l=donors.filter(d=>d.st===cur.st&&d.a===cur.a&&(!g||d.g===g));
+$("clist").replaceChildren(...l.map(d=>card(d.g,typeof d.n==="number"?t("नमूना डोनर")+" "+d.n:d.n,[])));
+if(!l.length)$("clist").textContent=t("इस शहर में इस ग्रुप का कोई डोनर नहीं मिला।")}
+let editing=false;
+function persist(){try{localStorage.setItem("wbb_users",JSON.stringify(users))}catch(x){}}
+function showMine(){const v=!!me&&!editing;$("mine").hidden=!v;$("jf").hidden=v;$("del").hidden=!me;
+if(me)$("mycard").replaceChildren(card(me.g,me.n,[nm(me.a)+", "+nm(me.st),t("मोबाइल नंबर")+": "+me.p]))}
+$("edit").onclick=()=>{editing=true;say("");$("jn").value=me.n;$("jg").value=me.g;$("js2").value=me.st;fill($("js2"));$("ja").value=me.a;$("jp").value=me.p;showMine()};
+function draw(){cityList();showMine();
+const g=$("fg").value,a=$("fa").value,st=$("fs").value;
+const list=donors.filter(d=>(!g||can(d.g,g))&&(!st||d.st===st)&&(!a||d.a===a));
+$("donors").replaceChildren(...list.map(d=>card(d.g,typeof d.n==="number"?t("नमूना डोनर")+" "+d.n:d.n,[nm(d.a)+", "+nm(d.st),d.s?t("फ़ोन")+": "+d.p:t("नंबर निजी है")])));
+if(!list.length)$("donors").textContent=t("कोई डोनर नहीं मिला। प्रदेश या शहर बदलकर देखें।");
+const mr=cur?reqs.filter(r=>r.st===cur.st&&r.c===cur.a):[];
+$("lwhere").textContent=cur?nm(cur.a)+", "+nm(cur.st):"";
+$("reqs").replaceChildren(...mr.map(r=>card(r.g,t(r.h),[nm(r.c)+", "+nm(r.st),r.u+" "+t("यूनिट")+", "+t("कब तक")+": "+t(r.d),t("संपर्क")+": "+t(r.p)])));
+if(!mr.length)$("reqs").textContent=t("आपके शहर में अभी कोई रिक्वेस्ट नहीं है।");
+}
+let note="";function say(k){note=k;$("msg").textContent=t(k)}
+$("lang").onchange=()=>{lang=$("lang").value;en=!DEVA.includes(lang);document.documentElement.lang=lang;document.documentElement.dir=["ur","ks","sd"].includes(lang)?"rtl":"ltr";
+document.querySelectorAll("[data-k]").forEach(e=>e.textContent=t(e.dataset.k));
+document.querySelectorAll(".state option").forEach(o=>{if(o.tagName==="OPTION"&&o.value)o.textContent=nm(o.value)});
+document.querySelectorAll(".state").forEach(s=>[...$(s.dataset.city).options].forEach(o=>{if(o.value)o.textContent=nm(o.value)}));
+say(note);asay(amsg);draw()};
+function menu(o){$("drawer").classList.toggle("open",o);$("drawer").inert=!o;$("shade").hidden=!o;$("dots").setAttribute("aria-expanded",o)}
+$("dots").onclick=()=>menu(true);$("shut").onclick=$("shade").onclick=()=>menu(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
+function tab(k){for(const b of document.querySelectorAll("nav button"))b.classList.toggle("on",b.dataset.t===k);["find","need","join","city","privacy","live"].forEach(i=>$(i).hidden=i!==k);const h=$("title");h.dataset.k={find:"डोनर खोजें",need:"ज़रूरत डालें",city:"शहर की डोनर लिस्ट",privacy:"प्राइवेसी पॉलिसी",live:"लाइव रिक्वेस्ट",join:"डोनर बनें"}[k];h.textContent=t(h.dataset.k);menu(false)}
+document.querySelector("nav").onclick=e=>{const k=e.target.closest("button")?.dataset.t;if(k)tab(k)};
+$("fg").onchange=$("fa").onchange=$("cg").onchange=draw;
+for(const f of [$("rf"),$("jf")])f.addEventListener("reset",()=>setTimeout(()=>f.querySelectorAll(".state").forEach(fill)));
+$("rf").onsubmit=e=>{e.preventDefault();reqs.unshift({g:$("rg").value,st:$("rs").value,c:$("rc").value,h:$("rh").value,u:$("ru").value,d:$("rd").value.split("-").reverse().join("/"),p:$("rp").value});e.target.reset();draw();tab("live");scrollTo(0,0)};
+let me=null;
+$("jf").onsubmit=e=>{e.preventDefault();donors=donors.filter(d=>d!==me);me={n:$("jn").value,g:$("jg").value,st:$("js2").value,a:$("ja").value,p:$("jp").value,s:false};donors.unshift(me);cur.donor=me;persist();editing=false;say("आप डेमो सूची में जुड़ गए हैं। “डोनर खोजें” में देखें।");$("del").hidden=false;draw()};
+$("del").onclick=()=>{donors=donors.filter(d=>d!==me);me=null;delete cur.donor;persist();editing=false;$("jf").reset();say("आपकी जानकारी हटा दी गई है।");$("del").hidden=true;draw()};
+let users={};try{users=JSON.parse(localStorage.getItem("wbb_users"))||{}}catch(e){}
+let amsg="",code="",id="",way="";
+function asay(k){amsg=k;$("amsg").textContent=k?t(k)+(k==="डेमो कोड"?": "+code:""):""}
+function show(x){for(const i of ["ways","of","af"])$(i).hidden=i!==x;$("back").hidden=x==="ways"}
+function reset(){code=id=way="";for(const f of ["sf","of","af"])$(f).reset();$("af").querySelectorAll(".state").forEach(fill);$("am").readOnly=false;show("ways");asay("")}
+let cur=null;
+function enter(u){cur=u;try{localStorage.setItem("wbb_session",Object.keys(users).find(k=>users[k]===u))}catch(x){}editing=false;if(u.donor){me=u.donor;donors.unshift(me)}$("jn").value=u.n;$("jg").value=u.g;$("js2").value=u.st;fill($("js2"));$("ja").value=u.a;$("jp").value=u.m;
+reset();$("auth").hidden=true;$("app").hidden=false;$("dots").hidden=false;$("cg").value="";draw();tab("live");scrollTo(0,0)}
+function verified(){if(users[id])return enter(users[id]);show("af");if(way==="m"){$("am").value=id.slice(2);$("am").readOnly=true}asay("अपनी प्रोफ़ाइल पूरी करें।")}
+$("wg").onclick=()=>{way="g";id="g";verified()};
+$("back").onclick=reset;
+$("sf").onsubmit=e=>{e.preventDefault();const v=$("vm").value.trim().toLowerCase();
+way=/^[6-9]\d{9}$/.test(v)?"m":/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?"e":"";
+if(!way)return asay("सही ईमेल या मोबाइल नंबर डालें।");
+id=way+":"+v;code=String(Math.floor(100000+Math.random()*900000));show("of");asay("डेमो कोड")};
+$("of").onsubmit=e=>{e.preventDefault();if($("ao").value.trim()!==code)return asay("कोड गलत है।");asay("");verified()};
+$("af").onsubmit=e=>{e.preventDefault();const m=$("am").value.trim();
+if(!/^[6-9]\d{9}$/.test(m))return asay("सही 10 अंकों का मोबाइल नंबर डालें।");
+const u=users[id]={m,n:$("an").value,g:$("ag").value,st:$("as").value,a:$("ac").value,ad:$("ad").value};
+try{localStorage.setItem("wbb_users",JSON.stringify(users))}catch(x){}
+enter(u)};
+reset();
+$("out").onclick=()=>{try{localStorage.removeItem("wbb_session")}catch(x){}editing=false;menu(false);$("dots").hidden=true;donors=donors.filter(d=>d!==me);me=null;$("jf").reset();$("rf").reset();say("");$("del").hidden=true;$("app").hidden=true;$("auth").hidden=false;reset();draw()};
+let otp="",done=null;
+function vsay(k){$("vmsg").dataset.m=k;$("vmsg").textContent=k?t(k)+(k.startsWith("डेमो")?": "+otp:""):""}
+function cancel(){otp="";done=null;$("vf").hidden=true;$("vf").reset();vsay("")}
+for(const [fid,num] of [["rf","rp"],["jf","jp"]]){const f=$(fid),save=f.onsubmit;
+f.onsubmit=e=>{e.preventDefault();cancel();f.after($("vf"));$("vf").hidden=false;
+if(!/^[6-9]\d{9}$/.test($(num).value.trim()))return vsay("सही 10 अंकों का मोबाइल नंबर डालें।");
+otp=String(Math.floor(100000+Math.random()*900000));done=()=>save({preventDefault(){},target:f});vsay("डेमो OTP (कोई SMS नहीं भेजा गया)");$("vf").scrollIntoView({block:"nearest"})};
+f.addEventListener("input",cancel)}
+$("vf").onsubmit=e=>{e.preventDefault();if(!done||$("vo").value.trim()!==otp){$("vmsg").textContent=t("OTP गलत है।");return}const go=done;cancel();go()};
+$("lang").addEventListener("change",()=>vsay($("vmsg").dataset.m||""));
+for(const b of [...document.querySelectorAll("nav button"),$("out")])b.addEventListener("click",cancel);
+draw();
+$("lang").value="en";$("lang").onchange();
+try{const u=users[localStorage.getItem("wbb_session")];if(u)enter(u)}catch(x){}
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>
